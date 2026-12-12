@@ -3,7 +3,7 @@
   "files": {
     ".claude/skills/factory/SKILL.md": "de78060ee184fd128e05ad47bb0d36ce4e93c85a2bd131d89f38a51cf2349865",
     ".github/CODEOWNERS": "adc6c3c0f074c0b0fbd3f67c54fa8205a97ddb3dcab97551ad1560f9133bd4bf",
-    ".github/factory/actions/deps/action.yml": "ae5731bff3ae164ab4a33ab64e0d91b54ca8a50cf75eb32a2e178901f176c745",
+    ".github/factory/actions/deps/action.yml": "224dbabb455343741d99acc7e4adbb249bcb3ddf9019453c03b92f5b346d3ea8",
     ".github/factory/actions/lint-python/action.yml": "10c77483e4324ddb1e861aa098a268f305c496433f5cd804da5fa5637984a802",
     ".github/factory/actions/protected-tests/action.yml": "f86681f78d2247e12bf96588b32d351ab7098edbfc6ba7aa3b7f3794df6634db",
     ".github/factory/actions/sast/action.yml": "f8d234cca394a713307df246618a2948bc75d8be050cd9e1cdbdf2bd7064ce5a",
@@ -38,5 +38,5 @@
     "vendor": true
   },
   "schema": 1,
-  "source_ref": "5f07be986e6670d9404354535ae301f2feaccb18"
+  "source_ref": "441d5bb10bb4bc644cb6f61ef39dbd180cc5f04a"
 }
