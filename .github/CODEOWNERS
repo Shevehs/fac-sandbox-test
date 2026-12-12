@@ -1,0 +1,18 @@
+# Template. Single owner for every rule: fine for a test repository, not for real use.
+# Last matching rule wins. Rule 4: existing tests change only with their owners' agreement.
+
+*                       @Shevehs
+
+# Tests - owners must approve any change to an existing test
+tests/                  @Shevehs
+*.test.*                @Shevehs
+*.spec.*                @Shevehs
+test_*.py               @Shevehs
+
+# Guardrails and agent configuration - changes are C3 by default
+/.github/               @Shevehs
+/AGENTS.md              @Shevehs
+/CLAUDE.md              @Shevehs
+/.claude/               @Shevehs
+/ruff.toml              @Shevehs
+/Makefile               @Shevehs
