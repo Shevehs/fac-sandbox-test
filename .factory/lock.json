@@ -7,7 +7,7 @@
     ".github/factory/actions/lint-python/action.yml": "4cdfd0c64437ccc7fdbd94be704cdaa2d764c2a567736113d343f55415ec7729",
     ".github/factory/actions/protected-tests/action.yml": "7c49b5c0c060037c0b7f75eaecc1672cbf08d82e9166f48cb649ccad7a74f307",
     ".github/factory/actions/sast/action.yml": "b307fa01f54396ebca04067ee179a2c51979fce350ca27654d2d317933eeb86d",
-    ".github/factory/actions/secrets/action.yml": "298e54f908f4dd857c1cb24359d1a8e4d41f5e20f4516263f6a0f74b6c8f2e29",
+    ".github/factory/actions/secrets/action.yml": "f9bee3f2dff8c4fb9989f8b4a9b72682b8a7705486ad4a7fb1b6006431f10f16",
     ".github/factory/actions/trailers/action.yml": "f96257d89da38a0ca2fdfa9554e191f17184ae706a5f6c266c96ca4a8ad6533f",
     ".github/factory/actions/unicode/action.yml": "a39d5eee3f73750f4347675011ae779ac7d64ba3fb2baa7e645b2c79cdd60be7",
     ".github/pull_request_template.md": "fbb94b9970bfe3358029d1f8f1cb38bf4763b549789b5d798a61f276493fb9d0",
@@ -37,5 +37,5 @@
     "tool": "claude-code",
     "vendor": true
   },
-  "source_ref": "4e5969661ede2660412e62b4db88252b2d7e1265ee61f7a698db6fe2a1a73a66"
+  "source_ref": "c73248bee008441d460b029ea1dc63d793c513e87776ec5f2c0e9ac3baa84e37"
 }
