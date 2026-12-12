@@ -1,0 +1,45 @@
+# Installed by soc-software-factory (scripts/factory.py). The factory actions are copied under .github/factory/ and .github/scripts/;
+# the third-party actions they call still use version tags until the factory pins them.
+name: guardrails
+on:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # CodeQL upload; drop with the sast step if the org SAST tool differs
+      actions: read            # CodeQL on private repositories
+      pull-requests: read      # dependency-review
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/factory/actions/secrets
+      - uses: ./.github/factory/actions/unicode
+      - uses: ./.github/factory/actions/trailers
+        with:
+          require: "true"   # rule 8: every commit carries Factory-Assisted ("none" is valid); "false" only validates present trailers
+      - uses: ./.github/factory/actions/protected-tests
+        with:
+          protect: "ruff.toml Makefile"
+      - uses: ./.github/factory/actions/lint-python
+        with:
+          scope: all
+          ruff-version: "0.17.7"
+      # deps: disabled by default. dependency-review needs the dependency graph and, on a private repository,
+      # GitHub Advanced Security; without them the whole guardrails job fails. Uncomment where available,
+      # or swap the tool (see platform/github/README.md).
+      # - uses: ./.github/factory/actions/deps
+      # sast: disabled by default. CodeQL needs code scanning, which on a private repository means GitHub Advanced
+      # Security (upload fails with "Code scanning is not enabled for this repository"). Uncomment where available,
+      # or swap the tool (see platform/github/README.md). Pull requests from forks and Dependabot get a read-only
+      # token, so the upload fails there: guard with  if: github.event.pull_request.head.repo.fork == false
+      # (and no build step: interpreted languages only).
+      # - uses: ./.github/factory/actions/sast
+      #   with:
+      #     languages: python   # adapt to the repository
