@@ -11,6 +11,9 @@ test_*.py               @Shevehs
 
 # Guardrails and agent configuration - changes are C3 by default
 /.github/               @Shevehs
+/.factory/              @Shevehs
+/.gitleaks.toml         @Shevehs
+/.gitleaksignore        @Shevehs
 /AGENTS.md              @Shevehs
 /CLAUDE.md              @Shevehs
 /.claude/               @Shevehs

@@ -1,14 +1,15 @@
 # AGENTS.md
 
 Index for coding agents working in this repository. Keep it short: link to documents, do not copy them.
-Installed by soc-software-factory (claude-code adapter). Edit freely; `factory.py verify` reports local changes.
+Installed by soc-software-factory (claude-code adapter). Edit freely; `soc-factory verify` reports local changes.
 
 ## Hard rules
 
 - Work on a branch. Never push to the default branch, never approve or merge a pull request: humans do.
 - No production data in your context. Use aggregates, analyses, or masked data only.
 - Never read or print secrets. Do not weaken or delete existing tests without the agreement of their code owners.
-- Every commit made with agent help ends with trailers, together in the last paragraph (git reads only that one):
+- Every commit ends with trailers, together in the last paragraph (git reads only that one). Without an agent,
+  write only `Factory-Assisted: none`. With an agent:
 
   ```
   Factory-Assisted: <tool>/<D0..D4>

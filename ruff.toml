@@ -3,6 +3,7 @@
 target-version = "py311"
 line-length = 100
 # copied from the factory and checked there; your own files in that folder are still linted
+force-exclude = true
 extend-exclude = [
     ".github/scripts/check_unicode.py",
     ".github/scripts/check_trailers.py",
