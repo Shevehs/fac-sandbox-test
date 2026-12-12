@@ -2,6 +2,12 @@
 # weakening this file (ignores, relaxed rules) is the usual way to make a failing check pass.
 target-version = "py311"
 line-length = 100
+# copied from the factory and checked there; your own files in that folder are still linted
+extend-exclude = [
+    ".github/scripts/check_unicode.py",
+    ".github/scripts/check_trailers.py",
+    ".github/scripts/check_protected_tests.py",
+]
 
 [lint]
 # E/W pycodestyle, F pyflakes, I imports, B bugbear, UP pyupgrade, S bandit (security),

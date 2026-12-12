@@ -16,11 +16,11 @@
     ".github/scripts/check_unicode.py": "575cbf56cf7e5b2bc24597871e622a97c9e1b45ac2c35311b453c43edaa1b905",
     ".github/workflows/guardrails.yml": "13dd3d0fb2ed618a4c490970fba93f591c909336a8c466e5c54cdb37c03d590c",
     ".gitignore": "f0f8452170be03998e103dd48aca18c75f2aeb70ce2a51561dbf847b1e6220d4",
-    "AGENTS.md": "771901bffef0115a3bb4003d6e11e6038ea33607f137996f341e74cb67297b22",
+    "AGENTS.md": "7aa0ae703db0ec9d8cd51e2946c6aab6ebd9bf78bdb7b895830ce67ca6f75c0b",
     "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
     "Makefile": "71a39e0d8329e41014b7dd4218eb4ab5549cc65ebdbaf598729851cd96e4ecc8",
     "pyproject.toml": "72ea1e8b6b7a6884e862071dcd7518b42bc0870d5e91f6d89a4c0836af63dffc",
-    "ruff.toml": "17cb55612c59e13bc863fa71e24b72e539e5e9e48621329d3f78a96101a4c74f",
+    "ruff.toml": "efab307806295249aced5f26b6c203885d68fe50a143be505a722571ae7bd58b",
     "src/sandbox_pkg/__init__.py": "d5a75c13e8a19c9bad80aca4f08a45723a08b0d68fff3548dc23f7368e4fa119",
     "tests/test_smoke.py": "0083675c16d7ff051e4952cfc33b8ddb2537191a3e927e106255887c0e55eee2"
   },
@@ -37,5 +37,5 @@
     "tool": "claude-code",
     "vendor": true
   },
-  "source_ref": "90b5f16e2af01921e6c7b38e1a51fdac592d52bce7ae80be920b48fa53ef5be5"
+  "source_ref": "4e5969661ede2660412e62b4db88252b2d7e1265ee61f7a698db6fe2a1a73a66"
 }
