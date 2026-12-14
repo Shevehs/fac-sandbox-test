@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate factory commit trailers (socle rules 6 and 8).
 
-Trailers (see platform/github/README.md):
+Trailers (see guardrails/github/README.md):
 
     Factory-Assisted: <tool>/<D0..D4>   or   none
     Change-Class: C1 | C2 | C3          required when Factory-Assisted is not "none"
@@ -93,12 +93,17 @@ def check_message(message, require=False):
 
 
 def commits_in_range(rev_range):
-    out = subprocess.run(
+    result = subprocess.run(
         ["git", "log", "--no-merges", "--format=%H%x1f%B%x1e", rev_range, "--"],
-        check=True,
         capture_output=True,
         text=True,
-    ).stdout
+    )
+    if result.returncode != 0:
+        raise SystemExit(
+            "error: cannot list commits of %s (shallow checkout? use fetch-depth: 0): %s"
+            % (rev_range, result.stderr.strip())
+        )
+    out = result.stdout
     commits = []
     for chunk in out.split("\x1e"):
         chunk = chunk.strip("\n")
