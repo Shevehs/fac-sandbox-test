@@ -19,8 +19,8 @@
     ".github/scripts/check_protected_tests.py": "21a7099239fa28b37057df3cfe634019b58ad7889b89b2b2bdfc725d2e2bba6a",
     ".github/scripts/check_trailers.py": "deb8ea4908370a395059bb7611c7854d9bf42c80bdc808703c64bfa152285e38",
     ".github/scripts/check_unicode.py": "b4504a4fd650452c7ec045c96d93104cbdecb3445f57f2e4dd8683500d944675",
-    ".github/scripts/run_tests.py": "64a46775da232da11794042da9f8ce6b93e225c05c509b90df2d1c6b44cad2bc",
-    ".github/workflows/guardrails.yml": "293ae2af1ec4d1213ff95a1489b93112f096341490cd5f1e939c19d72cf2f762",
+    ".github/scripts/run_tests.py": "b6b28f35693ba4a0203d3ba1d7afa3019c65f8ca34fcd96b2bd5336785b78214",
+    ".github/workflows/guardrails.yml": "c4d48d078c34d40cee3932222edbf248352a5a9d43527b6c30969d62882b55e9",
     ".gitignore": "f0f8452170be03998e103dd48aca18c75f2aeb70ce2a51561dbf847b1e6220d4",
     "AGENTS.md": "516f3eca6f7e622b6b019b92b7ac6a7fe90f88fa0348aeb8b227abf8b267f616",
     "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
@@ -40,10 +40,11 @@
     "python_target": "py311",
     "scaffold": "sandbox_pkg",
     "sha": null,
+    "test_python": "3.11",
     "tests": true,
     "tool": "claude-code",
     "vendor": true
   },
   "schema": 1,
-  "source_ref": "eb72df8fd1b2539ed0127f5cb66c56b51d85ecaf"
+  "source_ref": "15e5f000a62ea59049931bfda093c81af36c5a30"
 }
