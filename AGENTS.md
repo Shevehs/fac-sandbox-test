@@ -1,14 +1,18 @@
 # AGENTS.md
 
 Index for coding agents working in this repository. Keep it short: link to documents, do not copy them.
-Installed by soc-software-factory (claude-code adapter). Edit freely; `factory.py verify` reports local changes.
+Installed by soc-software-factory (claude-code adapter). Edit freely; `soc-factory verify` reports local changes.
 
 ## Hard rules
 
 - Work on a branch. Never push to the default branch, never approve or merge a pull request: humans do.
 - No production data in your context. Use aggregates, analyses, or masked data only.
 - Never read or print secrets. Do not weaken or delete existing tests without the agreement of their code owners.
-- Every commit made with agent help ends with trailers, together in the last paragraph (git reads only that one):
+- When a check fails, fix the code. Never edit a check, the CI workflow or `.factory/` to make it pass, and never
+  silence a finding (`gitleaks:allow`, `.gitleaks.toml`, `.gitleaksignore`, `.gitattributes`, `# noqa`): if it looks wrong, say so
+  and let a person decide.
+- Every commit ends with trailers, together in the last paragraph (git reads only that one). Without an agent,
+  write only `Factory-Assisted: none`. With an agent:
 
   ```
   Factory-Assisted: <tool>/<D0..D4>
@@ -17,6 +21,8 @@ Installed by soc-software-factory (claude-code adapter). Edit freely; `factory.p
   ```
 
   Security-team code is C3 by default. D3 allows C1-C2 only, D4 allows C1 only.
+- If your coding agent has a `review-change` sub-agent, run it on the diff before you open or update a pull request,
+  and show its answer. Without that sub-agent this rule does not apply: do not stop or ask about it.
 
 ## Change classes and delegation
 
@@ -36,5 +42,15 @@ make format   # apply ruff fixes and formatting
 ```
 
 ## Conventions and documents
+
+If this repository already has its own conventions (a contribution guide, a team rule, a clear habit in its history),
+follow those: they come first. The team writes them here, in place of the defaults below.
+
+- Branch: `<type>/<short-description>`, lower case with hyphens; the ticket first when there is one, in its own case
+  (`feat/ABC-123-alert-dedup`).
+- Commit and pull request title: `<type>: <what changes>`, imperative, under 72 characters.
+  Types: feat, fix, docs, test, ci, refactor, chore.
+- One change per pull request; its description says what was run.
+- At the end of a task, say what you skipped or did not check.
 
 <!-- TODO: link architecture notes, ADRs (docs/adr/), contribution guide -->
