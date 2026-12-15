@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Validate factory commit trailers (socle rules 6 and 8).
 
-Trailers (see platform/github/README.md):
+Trailers (see guardrails/github/README.md):
 
     Factory-Assisted: <tool>/<D0..D4>   or   none
     Change-Class: C1 | C2 | C3          required when Factory-Assisted is not "none"
     Ticket: ABC-123                     optional, format checked when present
 
-Rule 6: D3 is limited to C1-C2, D4 to C1 (never C3 in D3/D4).
+Rule 6: which class each level may take comes from policy.json, next to this script (the shared
+rules of the factory, ADR 0012): today D3 is limited to C1-C2, D4 to C1. The check fails when that
+file is missing, unreadable or of a version it does not know.
+
+Minimum class (ADR 0012): with --range BASE..HEAD, the repository's own .factory/policy.json, read
+at BASE, lists paths that raise a change to at least a class. A commit of the pull request that
+declares a lower Change-Class fails. The list is a floor, not a classifier: a sensitive change in a
+path nobody listed is caught only by the reviewer, and a commit that declares no class (no agent)
+is not checked against it.
 
 Known limit: the script can only check trailers that are present. Whether an
 agent was actually used is declared by the author, never detected. With
@@ -15,6 +23,8 @@ agent was actually used is declared by the author, never detected. With
 """
 
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
@@ -27,13 +37,172 @@ FACTORY_LINE_RE = re.compile(
     r"^(factory-assisted|change-class|ticket)[ \t]*:[ \t]*(.*?)[ \t]*$", re.IGNORECASE
 )
 
-ALLOWED_CLASSES = {
-    "D0": {"C1", "C2", "C3"},
-    "D1": {"C1", "C2", "C3"},
-    "D2": {"C1", "C2", "C3"},
-    "D3": {"C1", "C2"},
-    "D4": {"C1"},
-}
+POLICY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "policy.json")
+POLICY_VERSIONS = (1,)  # the versions of policy.json this script reads
+
+
+def load_policy(path=POLICY_PATH):
+    """Return {level: set of classes} from the shared policy file; SystemExit when it cannot be used."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            policy = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise SystemExit("error: cannot read the factory policy %s: %s" % (path, exc)) from None
+    version = policy.get("policy_version") if isinstance(policy, dict) else None
+    if type(version) is not int or version not in POLICY_VERSIONS:  # not True, not 1.0
+        raise SystemExit(
+            "error: %s has a policy_version this check does not know: upgrade soc-factory" % path
+        )
+    classes, levels = policy.get("classes"), policy.get("levels")
+    if (
+        not isinstance(classes, list)
+        or not all(isinstance(c, str) and CLASS_RE.match(c) for c in classes)
+        or not isinstance(levels, dict)
+        or sorted(levels) != ["D%d" % n for n in range(5)]
+        or not all(
+            isinstance(v, list) and v and all(isinstance(c, str) and c in classes for c in v)
+            for v in levels.values()
+        )
+    ):
+        raise SystemExit("error: %s is not a valid factory policy" % path)
+    return {level: set(allowed) for level, allowed in levels.items()}
+
+
+def rule_6_text(allowed):
+    """The limits of rule 6 in words, from the policy: 'D3 is C1-C2 only, D4 is C1 only'."""
+    every = set().union(*allowed.values())
+    limits = [
+        "%s is %s only" % (lvl, "-".join(sorted(c))) for lvl, c in sorted(allowed.items()) if c != every
+    ]
+    return ", ".join(limits) or "no limit"
+
+
+ALLOWED_CLASSES = load_policy()
+
+REPO_POLICY = ".factory/policy.json"  # the rules of the repository, read at the base commit
+LOCK_PATH = ".factory/lock.json"
+REPO_POLICY_VERSIONS = (1,)
+
+
+def pattern_to_regex(pattern):
+    """A CODEOWNERS pattern as a regex, the dialect of check_protected_tests.py (a test keeps them equal).
+
+    Copied, not imported: the check runs as `python3 -I`, which does not look in its own folder.
+    """
+    anchored = pattern.startswith("/") or "/" in pattern.rstrip("/")
+    body = pattern.strip("/")
+    out = ""
+    i = 0
+    while i < len(body):
+        if body.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif body.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif body[i] == "*":
+            out += "[^/]*"
+            i += 1
+        elif body[i] == "?":
+            out += "[^/]"
+            i += 1
+        else:
+            out += re.escape(body[i])
+            i += 1
+    prefix = "" if anchored else "(?:.*/)?"
+    suffix = "" if pattern.endswith("/*") else "(?:/.*)?"
+    return re.compile("^" + prefix + out + suffix + "$", re.DOTALL)  # a newline in a name stays in it
+
+
+def parse_repo_policy(text):
+    """Return [(class, [(pattern, regex)])] from the text of .factory/policy.json; ValueError when invalid."""
+    policy = json.loads(text)
+    version = policy.get("policy_version") if isinstance(policy, dict) else None
+    if type(version) is not int or version not in REPO_POLICY_VERSIONS:
+        raise ValueError("policy_version %r is not one this check knows: upgrade soc-factory" % (version,))
+    entries = policy.get("minimum_class")
+    if not isinstance(entries, list):
+        raise ValueError("minimum_class must be a list")
+    rules = []
+    for entry in entries:
+        klass = entry.get("class") if isinstance(entry, dict) else None
+        paths = entry.get("paths") if isinstance(entry, dict) else None
+        if not isinstance(klass, str) or not CLASS_RE.match(klass):
+            raise ValueError("each entry needs a class C1, C2 or C3")
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or not all(isinstance(p, str) and p.strip() for p in paths)
+        ):
+            raise ValueError("each entry needs a non-empty list of paths")
+        rules.append((klass, [(p, pattern_to_regex(p)) for p in paths]))
+    return rules
+
+
+def show(rev, path):
+    """The text of `path` at `rev`, or None when it does not exist there; SystemExit on anything else."""
+    exists = subprocess.run(["git", "cat-file", "-e", "%s^{commit}" % rev], capture_output=True)
+    if exists.returncode != 0:
+        raise SystemExit("error: cannot read commit %s (shallow checkout? use fetch-depth: 0)" % rev)
+    kind = subprocess.run(["git", "cat-file", "-t", "%s:%s" % (rev, path)], capture_output=True, text=True)
+    if kind.returncode != 0:
+        return None  # the commit is there, the path is not
+    if kind.stdout.strip() != "blob":
+        raise SystemExit("error: %s at %s is not a file" % (path, rev))
+    result = subprocess.run(["git", "cat-file", "blob", "%s:%s" % (rev, path)], capture_output=True)
+    if result.returncode != 0:
+        raise SystemExit("error: cannot read %s at %s" % (path, rev))
+    return result.stdout.decode("utf-8", "replace")
+
+
+def changed_paths(base, head):
+    """Every path the pull request adds, changes, deletes or renames (both names), since the merge base."""
+    result = subprocess.run(
+        ["git", "diff", "--name-status", "-z", "-M", "%s...%s" % (base, head), "--"], capture_output=True
+    )
+    if result.returncode != 0:
+        raise SystemExit(
+            "error: cannot diff %s...%s (shallow checkout or no merge base? use fetch-depth: 0): %s"
+            % (base, head, result.stderr.decode("utf-8", "replace").strip())
+        )
+    fields = [f for f in result.stdout.decode("utf-8", "surrogateescape").split("\0") if f]
+    paths, i = [], 0
+    while i < len(fields):
+        width = 3 if fields[i].startswith(("R", "C")) else 2
+        paths += fields[i + 1 : i + width]
+        i += width
+    return paths
+
+
+def minimum_class(base, head):
+    """(class, path) the pull request cannot go below, or None; SystemExit when the base's rules fail."""
+    lock_text = show(base, LOCK_PATH)
+    if lock_text is None:
+        return None  # not installed at the base: no rules of the repository
+    try:
+        files = json.loads(lock_text).get("files")
+    except (ValueError, AttributeError):
+        files = None
+    if not isinstance(files, dict):
+        raise SystemExit("error: %s at %s cannot be read" % (LOCK_PATH, base))
+    listed = REPO_POLICY in files
+    text = show(base, REPO_POLICY)
+    if text is None:
+        if listed:
+            raise SystemExit("error: %s is listed in %s at %s but missing" % (REPO_POLICY, LOCK_PATH, base))
+        return None  # installed before the file existed
+    try:
+        rules = parse_repo_policy(text)
+    except (ValueError, AttributeError) as exc:
+        raise SystemExit("error: %s at %s is not valid: %s" % (REPO_POLICY, base, exc)) from None
+    floor = None
+    for path in changed_paths(base, head):
+        for klass, patterns in rules:
+            if any(regex.fullmatch(path) for _, regex in patterns) and (floor is None or klass > floor[0]):
+                floor = (klass, path)
+    return floor
+
+
 SINGLE_VALUED = ("Factory-Assisted", "Change-Class", "Ticket")
 
 
@@ -54,8 +223,8 @@ def parse_trailers(message):
     return trailers
 
 
-def check_message(message, require=False):
-    """Return a list of error strings for one commit message."""
+def check_message(message, require=False, floor=None):
+    """Return a list of error strings for one commit message; `floor` is (class, path) from minimum_class."""
     trailers = parse_trailers(message)
     errors = []
     for key in SINGLE_VALUED:
@@ -88,17 +257,26 @@ def check_message(message, require=False):
         return errors
     level = assisted.rsplit("/", 1)[1]
     if CLASS_RE.match(klass) and klass not in ALLOWED_CLASSES[level]:
-        errors.append("rule 6: %s is not allowed with %s (D3 is C1-C2 only, D4 is C1 only)" % (klass, level))
+        errors.append("rule 6: %s is not allowed with %s (%s)" % (klass, level, rule_6_text(ALLOWED_CLASSES)))
+    if floor and CLASS_RE.match(klass) and klass < floor[0]:
+        errors.append(
+            "Change-Class %s is below %s, the minimum for %s (%s)" % (klass, floor[0], floor[1], REPO_POLICY)
+        )
     return errors
 
 
 def commits_in_range(rev_range):
-    out = subprocess.run(
+    result = subprocess.run(
         ["git", "log", "--no-merges", "--format=%H%x1f%B%x1e", rev_range, "--"],
-        check=True,
         capture_output=True,
         text=True,
-    ).stdout
+    )
+    if result.returncode != 0:
+        raise SystemExit(
+            "error: cannot list commits of %s (shallow checkout? use fetch-depth: 0): %s"
+            % (rev_range, result.stderr.strip())
+        )
+    out = result.stdout
     commits = []
     for chunk in out.split("\x1e"):
         chunk = chunk.strip("\n")
@@ -117,9 +295,22 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
+    floor = None
+    if "..." in args.range:
+        raise SystemExit("error: --range must be BASE..HEAD (two dots), not %s" % args.range)
+    if ".." in args.range:
+        base, head = args.range.split("..", 1)
+        if not base or not head:
+            raise SystemExit("error: --range must name both commits: BASE..HEAD")
+        floor = minimum_class(base, head)
+    else:
+        print(
+            "note: --range is not BASE..HEAD, so the minimum class of the paths is not checked",
+            file=sys.stderr,
+        )
     failed = False
     for sha, message in commits_in_range(args.range):
-        for error in check_message(message, require=args.require):
+        for error in check_message(message, require=args.require, floor=floor):
             failed = True
             print("ERROR %s: %s" % (sha[:7], error))
     if failed:
