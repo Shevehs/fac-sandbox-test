@@ -10,7 +10,7 @@
     ".claude/skills/plan-change/SKILL.md": "472b6ff2d260caf250b125ddfef713b63dcdb0307778b91ba2c3bc10e7aca662",
     ".claude/skills/soc-factory/SKILL.md": "3074007e12fb181b7f7ed2018e3e6e192664f953a2dc9ac9f5b67c3e7a304198",
     ".claude/skills/specify-change/SKILL.md": "c8bdd6087c39e873ad22583fdb8538dc276ad42e5c40d338a5e59797fa3a2cda",
-    ".factory/policy.json": "65ca469db4ea29f413ff730fa7985014f378b42b9a5ab852c0d1aba1ab3393b0",
+    ".factory/policy.json": "7ced073532659a1b02bf1c7ee3eebe3fda532be8e55bcc811e19c798383a8d3a",
     ".github/CODEOWNERS": "4144f9b20e8e7a9ced336aa5e174b333e41cb3ba3d44acbb8620a899e79b78a2",
     ".github/factory/actions/deps/action.yml": "224dbabb455343741d99acc7e4adbb249bcb3ddf9019453c03b92f5b346d3ea8",
     ".github/factory/actions/lint-python/action.yml": "10c77483e4324ddb1e861aa098a268f305c496433f5cd804da5fa5637984a802",
@@ -22,9 +22,9 @@
     ".github/factory/actions/unicode/action.yml": "79502df32fe9357dac02e914c7e1ecd6cade35eb025ef1eb4cd5ac5d7cf2e39c",
     ".github/pull_request_template.md": "d75526a06a03572a4df7332bc2bf97bf82978757039abefab45c1603659dd659",
     ".github/scripts/check_protected_tests.py": "a36c96fc0b4f71757fb4387c854ace63352aa23ff3182d64df66e00d90fb3189",
-    ".github/scripts/check_trailers.py": "6d673d8356ffe7f87a9eb20f9f073afeafe565f80e7d26a8aa54493ae26b2b3b",
+    ".github/scripts/check_trailers.py": "04c3ddbc3a71ad9fd3eed574b12d617f3af50b4c6c76eacf0e982b7513713f51",
     ".github/scripts/check_unicode.py": "b4504a4fd650452c7ec045c96d93104cbdecb3445f57f2e4dd8683500d944675",
-    ".github/scripts/policy.json": "da7f41099308c8ae16b1f08523fcb170069eba51d9b7d0f7389f7a1d4dfb1a9d",
+    ".github/scripts/policy.json": "8cf98878d8d4b5d199fab1b7e537c8cd3c1bdea2e1a05c8af71bb1bb6bb3a83b",
     ".github/scripts/run_tests.py": "b6b28f35693ba4a0203d3ba1d7afa3019c65f8ca34fcd96b2bd5336785b78214",
     ".github/workflows/guardrails.yml": "c4d48d078c34d40cee3932222edbf248352a5a9d43527b6c30969d62882b55e9",
     ".gitignore": "f0f8452170be03998e103dd48aca18c75f2aeb70ce2a51561dbf847b1e6220d4",
@@ -52,5 +52,5 @@
     "vendor": true
   },
   "schema": 1,
-  "source_ref": "6e96f564c6e4115f9f6a792dee9c67c43836cedf"
+  "source_ref": "94b6ee6470f9b4b32cadf96b1d4fb15def482da0"
 }
