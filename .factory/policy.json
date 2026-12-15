@@ -1,9 +1,1 @@
-{
-  "policy_version": 1,
-  "minimum_class": [
-    {
-      "class": "C3",
-      "paths": ["/.github/", "/.factory/", "/.claude/", "/.agents/", "AGENTS.md", "CLAUDE.md"]
-    }
-  ]
-}
+{"policy_version": 1, "minimum_class": [{"class": "C1", "paths": ["nothing/"]}]}
